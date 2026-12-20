@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyGuard | Project walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091523;color:#f3f8ff;font:clamp(16px,2vw,26px)/1.45 system-ui,sans-serif}
+main{width:min(90vw,1100px);margin:0 auto}section{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:6vh 0 100px;scroll-snap-align:start}
+html{scroll-snap-type:y proximity}h1{font-size:clamp(34px,5vw,72px);line-height:1.06;letter-spacing:-.04em;margin:.5em 0}
+header,a,b{color:#61e6c4}header,nav{font:600 15px system-ui;letter-spacing:.08em;text-transform:uppercase}
+p,small{color:#b1c6df;max-width:56em}img{width:100%}.cards{display:flex;gap:15px;margin:18px 0;flex-wrap:wrap}
+.cards div{background:#15283b;flex:1;padding:22px;border-radius:14px;color:#61e6c4;font-size:clamp(22px,3vw,42px);font-weight:600}
+small{display:block;font-size:17px;font-weight:400}code{overflow-wrap:anywhere;color:#ffc37b;font-size:.82em}
+.line,nav{display:flex;justify-content:space-between}.bar{height:18px;border-radius:5px;background:#61e6c4;margin:12px 0 25px}.disk{width:2.6%;background:#ffc37b}
+nav{position:fixed;bottom:0;width:100%;padding:18px 5%;background:#101f2f;align-items:center}button{background:#1e394b;color:white;border:0;padding:10px 18px;border-radius:7px;cursor:pointer}button:disabled{opacity:.45}
+@media print{nav{display:none}section{break-after:page;min-height:90vh}body{print-color-adjust:exact}@page{size:landscape;margin:8mm}}
+</style><main>
+<section id="s1"><header>PyGuard &nbsp; / &nbsp; 01 &nbsp; PyGuard</header><h1>What happened to this connection?</h1><p>Follow one firewall decision from a Linux interface to an incident record and a verified backup.</p><div class="cards"><div>01<br>Observe</div><div>02<br>Investigate</div><div>03<br>Recover</div></div></section>
+<section id="s2"><header>PyGuard &nbsp; / &nbsp; 02 &nbsp; Architecture</header><h1>Two paths through the firewall</h1><img src="traffic.svg" alt="Scapy observes traffic while nftables enforces compiled policy."></section>
+<section id="s3"><header>PyGuard &nbsp; / &nbsp; 03 &nbsp; Investigation</header><h1>From event to evidence</h1><img src="review.svg" alt="Events feed correlation and cases. Analyst updates feed history and backups."></section>
+<section id="s4"><header>PyGuard &nbsp; / &nbsp; 04 &nbsp; Demonstration</header><h1>Five blocks become one case</h1><div class="cards"><div>6<small>Synthetic events</small></div><div>5<small>Blocked decisions</small></div><div>1<small>Incident under review</small></div></div><p>The workflow test checks the case update, the exported CSV and the snapshot against the same six records.</p><code>python -B -m unittest tests.test_workflow -v</code></section>
+<section id="s5"><header>PyGuard &nbsp; / &nbsp; 05 &nbsp; Measurement</header><h1>Logging changes throughput</h1><p>Median synthetic events per second across five trials</p><div class="line">Engine only <b>150,538</b></div><div class="bar"></div><div class="line">Engine with SQLite <b>3,914</b></div><div class="bar disk"></div><p>20,000 events per engine trial and 200 per logging trial. Network capture and browser refresh were excluded.</p></section>
+<section id="s6"><header>PyGuard &nbsp; / &nbsp; 06 &nbsp; Final review</header><h1>What the lab verified</h1><div class="cards"><div>43<small>Python tests passed</small></div><div>4<small>Kernel checks passed</small></div><div>1<small>Live loopback capture</small></div></div><p>Use the dashboard on a trusted local machine. Live enforcement stays manual. Production load and external network conditions remain untested.</p><a href="http://127.0.0.1:8765/">Open local dashboard &rarr;</a></section>
+</main><nav><button id="prev">Previous</button><span id="counter"></span><button id="next">Next</button></nav>
+<script>
+const pages=Array.from(document.querySelectorAll('section'));
+let current=0;
+const p=document.querySelector('#prev'),n=document.querySelector('#next');
+function update(){
+ current=pages.reduce((best,page,i)=>Math.abs(page.getBoundingClientRect().top)<Math.abs(pages[best].getBoundingClientRect().top)?i:best,0);
+ document.querySelector('#counter').textContent=(current+1)+' / '+pages.length;
+ p.disabled=!current;n.disabled=current===pages.length-1;
+}
+function go(delta){pages[current+delta]?.scrollIntoView();update()}
+p.onclick=()=>go(-1);n.onclick=()=>go(1);
+addEventListener('scroll',update);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+update();
+</script></html>

@@ -1,0 +1,45 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+htmlcov/
+
+# Local credentials, logs, packet captures and database files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.pcap
+*.pcapng
+*.db
+*.db-*
+*.sqlite*
+/data/*
+!/data/.gitkeep
+/config/*.tmp
+/config/backups/
+
+
+# Editor settings, machine-local files and exports
+.idea/
+.vscode/
+.DS_Store
+*.log.*
+*.csv
+*.bak
+*.p12
+*.pfx
+*.crt
+*.cap
+*.dump
+*.db3
+config/*.local.json
+config/secrets*
+build/
+dist/
+*.egg-info/

@@ -1,0 +1,67 @@
+{
+    "rules": [
+        {
+            "action": "ALLOW",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 80,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "ALLOW",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 443,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "BLOCK",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 23,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "BLOCK",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 21,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "BLOCK",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 445,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "BLOCK",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 3389,
+            "connection_state": "ANY"
+        },
+        {
+            "action": "BLOCK",
+            "protocol": "TCP",
+            "source_ip": "ANY",
+            "destination_ip": "ANY",
+            "source_port": null,
+            "destination_port": 3306,
+            "connection_state": "ANY"
+        }
+    ]
+}

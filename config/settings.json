@@ -1,0 +1,10 @@
+{
+  "dashboard_port": 8765,
+  "log_bytes": 1048576,
+  "log_archives": 5,
+  "backup_slots": 7,
+  "block_duration": 300,
+  "window_seconds": 10,
+  "port_scan_threshold": 10,
+  "connection_threshold": 20
+}

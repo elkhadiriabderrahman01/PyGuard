@@ -1,0 +1,9 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+requests==2.34.2
+scapy==2.8.0
+urllib3==2.8.1
+
+fastapi==0.168.3
+uvicorn==0.58.0
