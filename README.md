@@ -6,6 +6,16 @@ investigator trace repeated blocks from the event log to a case and its history.
 
 **[Operating guide](docs/GUIDE.md)** · **[Setup and recovery](docs/OPERATIONS.md)** · **[Test results](docs/VERIFICATION.md)** · **[Presentation](docs/PRESENTATION.html)**
 
+## Dashboard preview
+
+| Dark mode | Light mode |
+| :---: | :---: |
+| [![PyGuard network overview in dark mode](docs/screenshots/dashboard-dark.png)](docs/screenshots/dashboard-dark.png) | [![PyGuard network overview in light mode](docs/screenshots/dashboard-light.png)](docs/screenshots/dashboard-light.png) |
+
+Select either screenshot to enlarge it. Both views show the same recorded
+activity with sensitive event details hidden. Use **Customize** to rearrange,
+resize or hide panels. Your browser saves the layout and theme.
+
 ## How it works
 
 ![Scapy observation and optional Linux filtering](docs/traffic.svg)
