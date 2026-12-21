@@ -1,60 +1,75 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PyGuard | Network activity</title>
+<title>PyGuard | Firewall console</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1018;color:#e9eef8;font:14px/1.5 system-ui,sans-serif;--line:#283447;--mint:#59e0b1;--red:#fc937e;--soft:#9dadc3}
-header,.row,nav,.tools,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header{background:#111924;border-bottom:1px solid var(--line);padding:15px max(4%,(100% - 1200px)/2)}
-strong{font-size:21px;letter-spacing:-.6px}strong span,.good{color:var(--mint)}
-svg{vertical-align:middle;margin-right:8px}nav{margin-left:32px;gap:4px}
-main{max-width:1200px;width:92%;margin:32px auto}
-.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:17px}
-p,small,.sub,.legend,#sync{color:var(--soft);font-size:13px}
-#sync{margin-left:auto}#sync:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px}
-button,input,select,a{border-radius:7px;padding:9px 13px;font:inherit;color:inherit;border:1px solid #334158;background:#172234}
-button,a{cursor:pointer;text-decoration:none;font-weight:550}button:hover,a:hover{border-color:var(--mint);color:var(--mint)}
-nav button{color:var(--soft);background:none;border-color:transparent}
-nav .active{background:#1b3435;color:var(--mint)}
-.primary{background:var(--mint);color:#09221e;border:none}.primary:hover{background:#9af3d6;color:#09221e}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
-article,section,dialog{background:#121b28;border:1px solid var(--line);border-radius:13px;padding:20px}
-section{margin-top:18px}article b{display:block;font:600 32px/1.5 system-ui;letter-spacing:-1px}
-.bad,#sync.bad{color:var(--red)}.gold{color:#f7c56f}.blue{color:#85b8ff}
-[hidden]{display:none!important}.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
-th,td{border-top:1px solid var(--line);padding:13px 12px 13px 0}
-th{font:600 11px system-ui;text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
-td{font-size:13px}code{font:13px Consolas,monospace}
-.tag{padding:4px 8px;background:#233044;border-radius:5px;font-size:11px;font-weight:700}
-.tag.good{background:#163935}.tag.bad{background:#402b31}
-#bars{display:flex;gap:1.3%;height:165px;align-items:end;margin:24px 0 6px;background:repeating-linear-gradient(to top,#263247 0 1px,transparent 1px 25%)}
-.bar{flex:1;display:flex;flex-direction:column-reverse;background:#243449;border-radius:4px 4px 0 0;overflow:hidden;min-height:3px}
-.bar:hover{outline:1px solid white}.bar i{background:var(--mint)}.bar em{background:var(--red)}
-.legend b{font-weight:500}.legend b:before{content:'\25A0';margin-right:5px}
-dialog{color:inherit;width:min(570px,94%);max-height:90vh;overflow:auto}
-dialog::backdrop{background:#030812bf}label{display:grid;gap:4px;color:#acbdd2}form{display:grid;gap:14px;margin-top:15px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}input,select{min-width:0;color:#eef4fb}
-#notice:not(:empty){margin-top:16px;background:#1b2b3d;border-left:3px solid var(--mint);padding:12px}
-#detail{overflow-wrap:anywhere;white-space:pre-line}.empty{text-align:center;color:var(--soft);padding:28px}
-@media(max-width:800px){.grid{grid-template-columns:1fr 1fr;gap:9px}nav{margin:0;order:3;width:100%}nav button{padding:8px}section,article{padding:13px}.fields{grid-template-columns:1fr}main{margin:20px auto}#sync{font-size:11px}input{max-width:100%}}
-</style></head><body>
-<header><strong><svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="#59e0b1" stroke-width="2.4"><path d="M13 2 24 6v8q0 9-11 14Q2 23 2 14V6Z"/><path d="m7 14 4 4 8-9"/></svg>Py<span>Guard</span></strong>
-<nav><button class="active">Overview</button><button>Incidents</button><button>Firewall rules</button></nav><span id="sync">Connecting</span></header>
-<main>
-<div class="row"><div><h1 id="title">Network activity</h1><p id="subtitle">Local event database &middot; Refreshes every 5 seconds</p></div>
-<div class="tools"><button id="refresh">Refresh</button><a class="primary" href="/report.csv">Export CSV &darr;</a></div></div>
-<div id="notice" role="status"></div>
-<div id="overview">
-<div class="grid">
-<article><p>Total events</p><b id="total">-</b><small>All recorded activity</small></article>
-<article><p>Allowed</p><b class="good" id="allowed">-</b><small>Policy decisions</small></article>
-<article><p>Blocked</p><b class="bad" id="blocked">-</b><small>Policy decisions</small></article>
-<article><p>Active incidents</p><b class="gold" id="active">-</b><small>Open or investigating</small></article>
-</div>
-<section><div class="row"><h2>Traffic by hour</h2><div class="legend"><b class="good">Allowed</b><b class="bad">Blocked</b>Last 24 hours</div></div>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#151618;--card:#202124;--raised:#2a2c30;--border:#36383e;--ink:#f6f6f7;--dim:#afb2bb;--orange:#ff934e;--green:#56d6b3;--red:#ff837c;--blue:#91b9ff}
+:root.light{color-scheme:light;--base:#eff1f4;--card:white;--raised:#f3f5f8;--border:#dfe2e7;--ink:#222529;--dim:#596270;--orange:#bc500a;--green:#08775f;--red:#c03535;--blue:#3063b7}
+body{margin:0;background:var(--base);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.tools,nav,.editbar,.series,.metric,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:var(--card);padding:0 max(3%,(100% - 1420px)/2);border-bottom:1px solid var(--border);gap:24px}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.8px;gap:0}.brand span{color:var(--orange)}svg{width:22px;height:22px;vertical-align:middle}
+.brand svg{color:var(--orange);width:31px;height:34px;margin-right:9px}
+button,a,input,select{border:1px solid var(--border);border-radius:7px;padding:8px 12px;background:var(--raised);color:var(--ink);font:inherit;font-size:13px;min-width:0;max-width:100%}
+button,a{font-weight:600;cursor:pointer;text-decoration:none}button:hover,a:hover,button:focus-visible{border-color:var(--orange)}
+button:disabled{opacity:.45;cursor:default}
+nav{gap:6px}nav button{background:none;color:var(--dim);border:0;border-bottom:3px solid transparent;border-radius:0;padding:21px 14px 18px;font-size:14px}
+nav .active{color:var(--orange);border-color:currentColor}
+#sync{margin-left:auto;font-size:12px;color:var(--dim)}#sync:before,.dot{display:inline-block;content:'';width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}#sync.good:before{background:var(--green)}
+.primary{background:#ff8b40;color:#261507;border-color:transparent}.primary:hover{background:#ffa86a}
+main{width:94%;max-width:1420px;margin:25px auto 60px}.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.9px}h2{font-size:16px;letter-spacing:-.25px}
+p,small,.sub,.series,#layout{color:var(--dim);font-size:13px}
+#panels,.metrics,.fields{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+#panels{margin-top:21px;grid-auto-flow:row}
+section,article,dialog,#layout{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;min-width:0}
+section{grid-column:span var(--size);display:flex;flex-direction:column;gap:13px}
+section[data-key=summary]{padding:0;background:none;border:none}
+.metrics{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));height:100%}
+.metric{justify-content:space-between;color:var(--dim);font-weight:500}
+.metric svg{width:32px;height:32px;padding:6px;background:color-mix(in srgb,currentColor 12%,transparent);border-radius:9px}
+article b{display:block;font-size:32px;letter-spacing:-1px}
+.good{color:var(--green)}.bad,#sync.bad{color:var(--red)}.gold{color:var(--orange)}.blue{color:var(--blue)}
+#bars{display:flex;gap:1.5%;align-items:end;height:174px;background:repeating-linear-gradient(to top,var(--border) 0 1px,transparent 1px 25%)}
+.bar{flex:1;min-height:4px;background:var(--border);border-radius:4px 4px 0 0;display:flex;flex-direction:column-reverse;overflow:hidden}
+.bar:hover{outline:1px solid var(--ink)}.bar em{background:var(--red)}.bar i{background:var(--green)}
+#axis{font-size:11px}.series{font-size:12px}.rank{display:grid;gap:11px;margin:5px 0}
+.track{height:5px;border-radius:8px;background:var(--raised);overflow:hidden;margin-top:5px}.track div{height:100%;background:var(--orange)}
+.rank .row{overflow-wrap:anywhere}.rank code{color:var(--ink)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+th,td{border-bottom:1px solid var(--border);padding:12px;font-size:13px}
+th{background:var(--raised);font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)}td:first-child{color:var(--dim)}
+tr:hover td{background:var(--raised)}code{font:13px Consolas,monospace}
+.tag{padding:4px 9px;background:color-mix(in srgb,currentColor 11%,transparent);border-radius:5px;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:28px;color:var(--dim)}
+dialog{width:min(560px,94%);background:var(--card);color:var(--ink)}dialog::backdrop{background:#08090bbd}
+form,label{display:grid;gap:8px}form{gap:16px;margin-top:16px}.fields{grid-template-columns:1fr 1fr}
+#detail{white-space:pre-line;overflow-wrap:anywhere;margin-top:12px}
+#notice:not(:empty),#layout{padding:14px;background:var(--raised);margin-top:15px;border-left:3px solid var(--orange)}
+#layout label{display:flex;align-items:center;gap:5px}.editbar{border:1px dashed var(--orange);padding:8px;background:var(--card);border-radius:6px}
+.grip{cursor:grab;color:var(--orange);font-weight:600;margin-right:auto;padding:5px}.over{outline:2px dashed var(--orange)}
+[hidden]{display:none!important}
+@media(max-width:950px){section{grid-column:span 12}header{gap:8px;padding-top:10px}nav{order:3;width:100%}nav button{padding:10px 7px}#sync{font-size:11px}.metrics{grid-template-columns:repeat(2,1fr)}.editbar select{display:none}}
+@media(max-width:530px){section,article{padding:12px}.metric svg{display:none}#panels,.metrics{gap:10px}.fields{grid-template-columns:1fr}.brand{font-size:18px}.brand svg{width:23px}#sync{order:4;width:100%;padding-bottom:6px}#theme{margin-left:auto}input[type=search]{width:100%}#axis{font-size:10px}.tools{gap:6px}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="3"><path d="M16 2 29 7v10q0 10-13 16Q3 27 3 17V7Z"/><path d="M6 17h6l3-7 4 14 3-7h5"/></svg>Py<span>Guard</span></div>
+<nav><button class="active">Overview</button><button>Incidents</button><button>Firewall rules</button></nav>
+<span id="sync">Connecting</span><button id="theme">Light mode</button></header>
+<main><div class="row"><div><h1 id="title">Network overview</h1><p id="subtitle">Local event database &middot; Refreshes every 5 seconds</p></div>
+<div class="tools"><button id="refresh">&#8635; Refresh</button><a href="/report.csv">Export CSV &darr;</a><button class="primary" id="custom">Customize</button></div></div>
+<div id="notice" role="status"></div><div id="layout" class="tools" hidden></div>
+<div id="panels">
+<section data-key="summary"><div class="metrics">
+<article><div class="metric">Total events<svg class="blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><b id="total">-</b><small>All recorded activity</small></article>
+<article><div class="metric">Allowed<svg class="good" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg></div><b id="allowed">-</b><small>All-time decisions</small></article>
+<article><div class="metric">Blocked<svg class="bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></div><b id="blocked">-</b><small>All-time decisions</small></article>
+<article><div class="metric">Active incidents<svg class="gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20ZM12 9v5m0 2v2"/></svg></div><b id="active">-</b><small>Open or investigating</small></article>
+</div></section>
+<section data-key="traffic"><div class="row"><h2>Traffic by hour</h2><div class="series"><span class="good"><i class="dot"></i>Allowed</span><span class="bad"><i class="dot"></i>Blocked</span>24 hours</div></div>
 <div id="bars"></div><div id="axis" class="row sub"></div><p id="peak"></p></section>
-</div>
-<section><div class="row"><h2 id="heading">Recent events</h2><div class="tools"><input type="search" id="search" placeholder="Search events" aria-label="Search records"><select id="filter" aria-label="Filter events"><option value="">All decisions</option><option>ALLOW</option><option>BLOCK</option></select><button id="add" hidden class="primary">+ Add rule</button></div></div>
+<section data-key="breakdown"><div class="row"><h2>Breakdown</h2><select id="group" aria-label="Group recent events"><option value="source_ip">Blocked sources</option><option value="protocol">Protocols</option><option value="destination_port">Destination ports</option></select></div><div class="rank" id="rank"></div><p id="sample"></p></section>
+<section data-key="events"><div class="row"><h2 id="heading">Recent events</h2><small id="scope">Filters apply to the latest 250 events</small><div class="tools"><input type="search" id="search" placeholder="Search events" aria-label="Search records"><select id="window" aria-label="Recent event time range"><option value="0">Latest 250</option><option value="1">Last hour</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select><select id="filter" aria-label="Filter events"><option value="">All decisions</option><option>ALLOW</option><option>BLOCK</option></select><button id="add" hidden class="primary">+ Add rule</button></div></div>
 <div class="scroll"><table><thead></thead><tbody></tbody></table></div><div class="row"><small id="count"></small><div class="tools"><button id="prev">Previous</button><button id="next">Next</button></div></div></section>
-</main>
+</div></main>
 <dialog id="modal"><div class="row"><h2 id="caption"></h2><button id="close">Close</button></div><p id="detail"></p><form id="editor"></form><p class="bad" id="error" role="alert"></p></dialog>
 <script src="/console.js"></script></body></html>

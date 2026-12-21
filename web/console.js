@@ -11,8 +11,8 @@ function button(label,fn){
 }
 const tag = t => node('span',t,'tag '+({ALLOW:'good',BLOCK:'bad',HIGH:'bad',CRITICAL:'bad',LOW:'good'}[t]||'gold'));
 let data, view=0, page=0, busy=false;
-const headings=['Network activity','Incident investigation','Firewall rules'];
-const notes=['Latest 250 events in the table. Totals include all records.',
+const headings=['Network overview','Incident investigation','Firewall rules'];
+const notes=['Local event database | Refreshes every 5 seconds',
   'Review history and assign an investigator.',
   'First match wins. Default BLOCK. Saved changes apply on the next startup.'];
 async function api(path,payload){
@@ -47,6 +47,7 @@ function chart(){
   const top=Math.max(...hours.map(h=>h.total));
   $('bars').replaceChildren(...hours.map(h=>{
     const bar=node('div','','bar');
+    if(!h.total)bar.style.visibility='hidden';
     bar.style.height=(100*h.total/(top||1))+'%';
     const red=node('em',''),green=node('i','');
     red.style.height=(100*h.blocked/(h.total||1))+'%';
@@ -55,7 +56,12 @@ function chart(){
     return bar;
   }));
   $('axis').replaceChildren(...[0,6,12,18,23].map(i=>node('span',hours[i].label)));
-  text('peak',(top?'Peak '+top+' events/hour':'No events in the last 24 hours')+
+  if(!top){
+    const empty=node('span','No events recorded in the last 24 hours','sub');
+    empty.style.cssText='margin:auto;background:var(--card);padding:8px 16px';
+    $('bars').replaceChildren(empty);
+  }
+  text('peak',(top?'Peak '+top+' events/hour':'24-hour total 0')+
     '  |  Last event '+(data.events.length?date(data.events[0].timestamp):'none')+'  |  '+data.stats.alerts+' alerts overall');
 }
 function draw(){
@@ -71,8 +77,10 @@ function draw(){
   document.querySelector('thead').replaceChildren(header);
   const query=$('search').value.toLowerCase();
   const rows=[events,cases,rules][view].map((r,i)=>({r,i})).filter(({r})=>
+    (view||!Number($('window').value)||Date.parse(r.timestamp)>=Date.now()-Number($('window').value)*3600000)&&
     Object.values(r).join(' ').toLowerCase().includes(query)&&
     (view||!$('filter').value||r.action===$('filter').value));
+  if(!view)breakdown(rows.map(item=>item.r));
   const body=document.querySelector('tbody');body.replaceChildren();
   page=Math.min(page,Math.max(0,Math.ceil(rows.length/10)-1));
   const endpoint=(ip,port)=>(ip||'ANY')+(port?':'+port:'');
@@ -93,7 +101,7 @@ function draw(){
     body.append(tr);
   }
   if(!rows.length){const tr=node('tr',''),td=node('td','No matching records','empty');td.colSpan=cols.length;tr.append(td);body.append(tr);}
-  text('count',rows.length+' records / Page '+(page+1)+' of '+Math.max(1,Math.ceil(rows.length/10)));
+  text('count',rows.length+(rows.length===1?' record':' records')+' / Page '+(page+1)+' of '+Math.max(1,Math.ceil(rows.length/10)));
   $('prev').disabled=!page;$('next').disabled=(page+1)*10>=rows.length;
 }
 function editor(title,detail,fields,save){
@@ -150,14 +158,112 @@ function rule(i){
     const rules=previous.slice();rules[i]=values;await policy(previous,rules);
   });
 }
+const root=document.documentElement;
+const panels=$('panels'), tray=$('layout');
+const cards=Object.fromEntries([...panels.children].map(el=>[el.dataset.key,el]));
+const names={summary:'Summary',traffic:'Traffic',breakdown:'Breakdown',events:'Recent events'};
+const defaults=()=>({order:Object.keys(names),sizes:{summary:12,traffic:8,breakdown:4,events:12},hidden:[]});
+let layout=defaults(),editing=false,drag=null;
+function remember(k,v){try{localStorage.setItem('pyguard.'+k,v);}catch{ text('notice','Preferences available for this session only.'); }}
+function read(k){try{return localStorage.getItem('pyguard.'+k);}catch{return null;}}
+try{
+  const saved=JSON.parse(read('layout'));
+  if(saved && saved.order.slice().sort().join()===Object.keys(names).sort().join() &&
+    Array.isArray(saved.hidden) && saved.order.every(k=>[4,6,8,12].includes(saved.sizes[k])))layout=saved;
+}catch{}
+function theme(isLight){
+  root.classList.toggle('light',isLight);
+  text('theme',isLight?'Dark mode':'Light mode');
+}
+theme(read('theme')==='light');
+$('theme').onclick=()=>{
+  theme(!root.classList.contains('light'));
+  remember('theme',root.classList.contains('light')?'light':'dark');
+};
+function shift(k,to){
+  const list=layout.order;
+  list.splice(list.indexOf(k),1);list.splice(to,0,k);
+  arrange();
+}
+function arrange(){
+  tray.hidden=!editing;
+  $('custom').hidden=!!view;
+  text('custom',editing?'Done':'Customize');
+  tray.replaceChildren(node('strong','Show panels'));
+  for(const key of layout.order){
+    const el=cards[key];
+    const index=layout.order.indexOf(key);
+    const hidden=layout.hidden.includes(key);
+    el.hidden=view?key!=='events':hidden;
+    el.style.setProperty('--size',view?12:layout.sizes[key]);
+    if(panels.children[index]!==el)panels.insertBefore(el,panels.children[index]);
+    el.querySelector('.editbar')?.remove();
+    if(!editing)continue;
+    const label=node('label',''), check=node('input','');
+    check.type='checkbox';check.checked=!hidden;
+    check.onchange=()=>{
+      layout.hidden=hidden?layout.hidden.filter(x=>x!==key):[...layout.hidden,key];
+      arrange();
+    };
+    label.append(check,names[key]);tray.append(label);
+    const bar=node('div','','editbar'),grip=node('span','::  '+names[key],'grip');
+    grip.draggable=true;
+    grip.ondragstart=e=>{drag=key;e.dataTransfer.setData('text/plain',key);};
+    grip.ondragend=()=>{drag=null;for(const card of Object.values(cards))card.classList.remove('over');};
+    const width=node('select','');
+    width.setAttribute('aria-label',names[key]+' width');
+    for(const [n,t] of [[4,'1/3 width'],[6,'Half width'],[8,'2/3 width'],[12,'Full width']])width.add(new Option(t,n));
+    width.value=layout.sizes[key];
+    width.onchange=()=>{layout.sizes[key]=Number(width.value);arrange();};
+    const up=button('Earlier',()=>shift(key,index-1)),down=button('Later',()=>shift(key,index+1));
+    up.disabled=!index;down.disabled=index===layout.order.length-1;
+    bar.append(grip,width,up,down,button('Hide',()=>check.click()));
+    el.prepend(bar);
+  }
+  tray.append(button('Restore defaults',()=>{layout=defaults();arrange();}));
+  remember('layout',JSON.stringify(layout));
+}
+for(const [key,card] of Object.entries(cards)){
+  card.ondragover=e=>{if(editing&&drag){e.preventDefault();card.classList.add('over');}};
+  card.ondragleave=()=>card.classList.remove('over');
+  card.ondrop=e=>{
+    if(!editing||!drag)return;
+    e.preventDefault();
+    for(const panel of Object.values(cards))panel.classList.remove('over');
+    const from=drag;drag=null;shift(from,layout.order.indexOf(key));
+  };
+}
+$('custom').onclick=()=>{editing=!editing;arrange();};
+function breakdown(rows){
+  const field=$('group').value;
+  const counts=new Map();
+  for(const row of rows){
+    if(field==='source_ip'&&row.action!=='BLOCK')continue;
+    const value=row[field]??'No port';
+    counts.set(value,(counts.get(value)||0)+1);
+  }
+  const ranked=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const target=$('rank');
+  target.replaceChildren();
+  if(!ranked.length)target.append(node('p','No matching events.','empty'));
+  for(const [name,count] of ranked){
+    const item=node('div',''),line=node('div','','row'),track=node('div','','track'),fill=node('div','');
+    line.append(node('code',name),node('strong',count));
+    fill.style.width=(100*count/ranked[0][1])+'%';
+    track.append(fill);item.append(line,track);target.append(item);
+  }
+  text('sample','Top 5 by count | '+rows.length+(rows.length===1?' matching event':' matching events')+' from the latest '+data.events.length);
+}
+$('group').onchange=draw;
+arrange();
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
   view=i;page=0;document.querySelector('nav .active').className='';b.className='active';
   text('title',headings[i]);text('subtitle',notes[i]);text('heading',['Recent events','Incident register','Ordered policy'][i]);
-  $('overview').hidden=i!==0;$('filter').hidden=i!==0;$('add').hidden=i!==2;
-  $('search').placeholder=['Search events','Search incidents','Search rules'][i];
+  editing=false;arrange();$('window').hidden=$('scope').hidden=i!==0;$('filter').hidden=i!==0;$('add').hidden=i!==2;
+  $('filter').value='';$('window').value='0';$('search').placeholder=['Search events','Search incidents','Search rules'][i];
   $('search').value='';text('notice','');draw();
 });
-$('search').oninput=$('filter').onchange=()=>{page=0;draw();};
+$('window').onchange=$('search').oninput=$('filter').onchange=()=>{page=0;draw();};
 $('prev').onclick=()=>{page--;draw();};$('next').onclick=()=>{page++;draw();};
 $('refresh').onclick=refresh;$('close').onclick=()=>$('modal').close();
 $('add').onclick=()=>{if(data)rule(data.rules.length);};
