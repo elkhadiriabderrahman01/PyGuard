@@ -1,10 +1,37 @@
 # PyGuard
 
-A Python firewall and incident dashboard for Linux and WSL2. PyGuard evaluates
+PyGuard combines an IPv4 network firewall, a local HTTP web application
+firewall (WAF), a native Windows app and a dashboard for Linux and WSL2. The WAF can reject
+HTTP requests before they reach the demo site. The network engine evaluates
 IPv4 packets against ordered rules, records decisions in SQLite, and lets an
 investigator trace repeated blocks from the event log to a case and its history.
 
 **[Operating guide](docs/GUIDE.md)** · **[Setup and recovery](docs/OPERATIONS.md)** · **[Test results](docs/VERIFICATION.md)** · **[Presentation](docs/PRESENTATION.html)**
+
+**[WAF setup and policy](docs/WAF.md)** · **[Démonstration en français](docs/DEMO-FR.md)**
+
+**[PyGuard Desktop](desktop/README.md)** · **[Démarrage rapide](LISEZ_MOI.txt)** · **[Guide Windows et WSL](docs/DESKTOP-FR.md)**
+
+## Try PyGuard Desktop on Windows
+
+From the project root in PowerShell, use Python 3.11 or later.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-demo.txt
+.\.venv\Scripts\python.exe demonstration.py --check
+.\.venv\Scripts\python.exe demonstration.py
+```
+
+The demo runs the IPv4 engine on eight synthetic packets and sends four real
+HTTP requests through a loopback-only proxy. Expect six network blocks,
+one incident and two HTTP blocks. While the app is open, visit
+[the protected site](http://127.0.0.1:18888/) to see new requests in **Web firewall**.
+
+The demo uses temporary policies and logs on local ports 18765, 18888 and
+19000. Closing the app stops its servers. No WSL setup, traffic capture or
+system firewall changes are required. For a persistent backend, follow the
+[Windows and Ubuntu guide](docs/DESKTOP-FR.md).
 
 ## Dashboard preview
 
@@ -31,7 +58,15 @@ Monitoring is the default. A logged BLOCK is a decision by the Python engine.
 Kernel filtering requires explicit enforcement. The example policy permits new
 TCP connections to ports 80 and 443 and can block new SSH connections.
 
-## Try it locally
+### HTTP inspection
+
+![Local HTTP proxy and decision log](docs/waf.svg)
+
+The WAF applies rate, method, path and size limits. It checks supported request
+fields for suspicious patterns. It runs independently of packet capture.
+Only HTTP requests sent through the proxy are inspected.
+
+## Run the backend on Ubuntu
 
 From the repository root on Ubuntu with Python 3.11+ and venv installed, run
 the offline demonstration after installing dependencies. No root privileges,
@@ -67,6 +102,20 @@ do not expose the port. For a managed install, follow the
 
 ![How events become cases and verified backups](docs/review.svg)
 
+### Run the protected demo
+
+After installing dependencies above, start each service in a separate terminal
+at the project root. Skip any service already listening for PyGuard.
+
+1. Start the local site with `.venv/bin/python -m waf.demo` on port 9000.
+2. Start the proxy with `.venv/bin/python -m waf` on port 8888.
+3. Visit [the protected site](http://127.0.0.1:8888/). Choose **Tester /private**.
+   With the default policy you should see HTTP 403. Check **Web Application
+   Firewall** in the dashboard for a blocked GET with reason `path_denied`.
+
+Port 9000 reaches the demo directly. Keep all services local. See the
+[WAF guide](docs/WAF.md) for saved policy changes, limits and shutdown.
+
 ## Verification
 
 ```bash
@@ -83,11 +132,14 @@ for the difference between engine throughput and persistent logging.
 
 | Path | Purpose |
 | --- | --- |
+| `desktop/` | Native PySide6 app, policy editors, incident review and UI tests |
+| `demonstration.py` | Isolated desktop demo and HTTP verification |
 | `firewall/` | Rules, connection tracking, packet capture and nftables integration |
 | `security/` | Detection, temporary blocks and optional AbuseIPDB lookups |
 | `audit/` | Event logging, correlation and incident history |
 | `config/` | Initial rules and runtime settings |
-| `web/` | Dashboard HTML and JavaScript |
+| `waf/` | HTTP proxy, policy, request checks, audit log, API and demo server |
+| `web/` | Dashboard assets and the French demo under `web/demo/` |
 | `tests/` | Unit, workflow and isolated kernel checks |
 | `benchmarks/` | Reproducible synthetic workloads |
 | `docs/` | Guides, architecture diagrams, verification record and offline presentation |
@@ -96,4 +148,4 @@ for the difference between engine throughput and persistent logging.
 The CLI starts in `main.py`. Live observation uses `live_capture.py`.
 The web API lives in `dashboard.py`. The installer and service entry points
 stay at the repository root. To view the presentation, open
-`docs/PRESENTATION.html` locally with both SVG files in the same directory.
+`docs/PRESENTATION.html` locally with all three SVG files in the same directory.

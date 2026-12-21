@@ -1,6 +1,7 @@
 
 import json
 import sqlite3
+from contextlib import closing
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,7 +50,7 @@ class IncidentManager:
         return datetime.now(timezone.utc).isoformat()
 
     def _initialize_database(self):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS incidents (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -130,7 +131,7 @@ class IncidentManager:
         created = 0
         updated = 0
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             for finding in findings:
                 source_ip = finding.get("source_ip")
                 incident_type = finding.get("type")
@@ -274,7 +275,7 @@ class IncidentManager:
         query += " ORDER BY updated_at DESC LIMIT ?"
         parameters.append(limit)
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 query,
                 parameters
@@ -283,7 +284,7 @@ class IncidentManager:
         return [dict(row) for row in rows]
 
     def get_incident(self, incident_id):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             row = connection.execute("""
                 SELECT * FROM incidents WHERE id = ?
             """, (incident_id,)).fetchone()
@@ -334,7 +335,7 @@ class IncidentManager:
             if not assigned_to:
                 raise ValueError("Analyst name cannot be empty.")
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             incident = connection.execute("""
                 SELECT * FROM incidents WHERE id = ?
             """, (incident_id,)).fetchone()

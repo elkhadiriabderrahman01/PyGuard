@@ -1,5 +1,6 @@
 
 import sqlite3
+from contextlib import closing
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,7 +28,7 @@ class EventLogger:
 
     def _initialize_database(self):
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
 
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS security_events (
@@ -88,7 +89,7 @@ class EventLogger:
             "packet_details": json.dumps(packet)
         }
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
 
             cursor = connection.execute("""
                 INSERT INTO security_events (
@@ -112,7 +113,7 @@ class EventLogger:
 
     def get_events(self, limit=50):
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
 
             rows = connection.execute("""
                 SELECT *
@@ -125,7 +126,7 @@ class EventLogger:
 
     def search_by_ip(self, ip_address):
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
 
             rows = connection.execute("""
                 SELECT *
@@ -138,7 +139,7 @@ class EventLogger:
 
     def get_statistics(self):
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
 
             total = connection.execute("""
                 SELECT COUNT(*) FROM security_events

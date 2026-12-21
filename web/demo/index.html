@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang=fr>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content='width=device-width,initial-scale=1'>
+<title>PyGuard | Espace de démonstration</title>
+<link rel=stylesheet href=/demo.css>
+
+<script defer src=/demo.js></script>
+</head>
+<body>
+<header><div class=wrap><strong>Py<span>Guard</span></strong><small>Démonstration locale</small></div></header>
+<main class=wrap>
+<p class=kicker>LABORATOIRE WEB &nbsp; / &nbsp; HTTP</p>
+<h1>Suivre une requête</h1>
+<p>Essayez les services du site puis comparez les réponses avec celles du chemin privé.</p>
+<aside><div><b id=route>Origine locale</b>
+<p>La politique initiale bloque le chemin /private. Cette requête ne modifie aucune donnée.</p></div>
+<button id=probe type=button>Tester /private →</button></aside>
+<div id=result role=status aria-live=polite aria-atomic=true>
+<b id=status>En attente</b><div id=detail>Le résultat de la dernière requête apparaîtra ici.</div></div>
+<div class=cards>
+<section><small>01 &nbsp; GET</small><h2>Guides</h2>
+<form action=/search><label>Mot-clé<input name=q maxlength=80 placeholder='Ex. réseau'></label>
+<p>Laissez le champ vide pour consulter les quatre guides.</p><button>Rechercher</button></form></section>
+<section><small>02 &nbsp; POST</small><h2>Connexion fictive</h2>
+<form method=post action=/login autocomplete=off>
+<label>Alias<input name=alias required maxlength=32 value=demo></label>
+<label>Code de démo<input name=code required maxlength=16 value=2026></label>
+<p>Utilisez uniquement demo et 2026.</p><button>Simuler la connexion</button></form></section>
+<section><small>03 &nbsp; POST</small><h2>Contact</h2>
+<form method=post action=/contact><label>Message fictif<textarea rows=4 maxlength=500 name=message required placeholder='Bonjour PyGuard !'></textarea></label>
+<p>Aucun message envoyé à un tiers ou enregistré par le site.</p><button>Valider le message</button></form></section>
+</div>
+<footer>PyGuard · Application locale de démonstration · Utilisez uniquement des données fictives.</footer>
+<noscript>Activez JavaScript pour envoyer les formulaires de démonstration.</noscript>
+</main></body></html>

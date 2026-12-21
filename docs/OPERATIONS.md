@@ -102,12 +102,18 @@ systemctl --user restart pyguard-dashboard.service
 systemctl --user disable --now pyguard-dashboard.service pyguard-maintenance.timer
 ```
 
+## WAF operations
+
+The [WAF guide](WAF.md) covers ports, policy backups and service restarts.
+The dashboard and maintenance units do not start the proxy or demo.
+Network policy restoration leaves the WAF policy unchanged.
+
 ## Project walkthrough
 
 - [Operating guide and five-minute demo](GUIDE.md)
 - [Benchmark method, results and limits](VERIFICATION.md)
-- [Six-slide presentation](PRESENTATION.html) runs locally in a browser.
-  Keep both SVG files beside the HTML file. Use the arrow keys to navigate.
+- [Seven-slide presentation](PRESENTATION.html) runs locally in a browser.
+  Keep all three SVG files beside the HTML file. Use the arrow keys to navigate.
 
 ![Observation and enforcement paths](traffic.svg)
 

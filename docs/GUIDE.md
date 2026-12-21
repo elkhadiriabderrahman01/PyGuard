@@ -4,6 +4,9 @@ PyGuard is a local IPv4 firewall and incident review tool. Its Python engine
 records decisions. Optional Linux nftables rules enforce input policy. The
 dashboard reads those records and edits files used at the next startup.
 
+The [HTTP proxy](WAF.md) has its own policy and log. The network commands
+below apply to the IPv4 engine. See the [French classroom demo](DEMO-FR.md).
+
 ## First session
 
 Use the Ubuntu project directory. Python 3.14.4 on Ubuntu 26.04 under WSL2

@@ -1,5 +1,26 @@
 # PyGuard verification record
 
+## WAF integration · 21 December 2026
+
+All 55 tests passed together under WSL2 on Python 3.14.4 after fixing SQLite
+connection cleanup and an invalid trailing space in a demo response header.
+The total includes 49 existing tests and six WAF tests.
+
+| Check | Evidence |
+| --- | --- |
+| Classification | Synthetic query and JSON values for SQL injection, XSS and traversal, malformed encoding and ordinary UTF-8 text |
+| Access | Path boundaries, client deadlines, temporary policy backup and stale edit rejection |
+| HTTP loopback | Temporary servers returned 200, 403, 405, 413 and 429. The rate response included Retry-After |
+| Log rotation | A partial line did not hide a valid event in a rotated file |
+| Browser | The protected demo returned 403 on /private. The dashboard showed five allowed requests and one block in that sample |
+
+Run `python -B -m unittest tests.test_waf -v` for the six WAF tests or
+`python -B -m unittest discover -v` for the combined suite. Kernel checks
+are separate and were not repeated during WAF integration. The benchmark
+below excludes HTTP processing. See [WAF limitations](WAF.md).
+
+## Earlier network baseline
+
 Run on 20 December 2026 UTC in Ubuntu 26.04.1 LTS, Linux
 6.18.58.1-microsoft-standard-WSL2, Python 3.14.4. This is a local lab result.
 
@@ -44,7 +65,7 @@ browser refresh and network transit. Do not use them to predict link speed,
 sustained capacity or packet loss. The measured gap makes persistence a useful
 target for profiling with equal-size workloads and varied disk conditions.
 
-## Scope of the final review
+## Scope of the network review
 
 Suitable for a local demonstration. The dashboard trusts local users, has
 no login and must stay private. The chart includes simulations. Enforcement

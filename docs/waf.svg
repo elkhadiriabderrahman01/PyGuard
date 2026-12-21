@@ -1,0 +1,27 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 355' role='img' aria-labelledby='title desc'>
+<title id='title'>Local HTTP inspection in PyGuard</title>
+<desc id='desc'>The browser sends HTTP to port 8888. Accepted requests reach the demo on port 9000. Rejected requests stop at the proxy. Both decisions go to the WAF log and dashboard.</desc>
+<rect width='1080' height='355' rx='18' fill='#102235'/>
+<g font-family='Arial, sans-serif' fill='white'>
+<text x='34' y='44' font-size='24' font-weight='bold'>Application layer · local HTTP</text>
+<g stroke='#61e6c4' stroke-width='3' fill='none'>
+<path d='M300 122H399m-10 -8 10 8 -10 8 M680 122H779m-10 -8 10 8 -10 8'/>
+<path d='M540 170V229m-8 -10 8 10 8 -10 M680 271H779m-10 -8 10 8 -10 8'/>
+<path stroke='#ff947e' d='M400 150H350V271H301m10 -8 -10 8 10 8'/>
+</g>
+<g fill='#193950'>
+<rect x='30' y='74' width='270' height='96' rx='10'/>
+<rect x='400' y='74' width='280' height='96' rx='10' stroke='#ffab68'/>
+<rect x='780' y='74' width='270' height='96' rx='10'/>
+<rect x='30' y='230' width='270' height='88' rx='10' stroke='#ff947e'/>
+<rect x='400' y='230' width='280' height='88' rx='10'/>
+<rect x='780' y='230' width='270' height='88' rx='10'/>
+</g>
+<g text-anchor='middle' font-size='20' font-weight='bold'>
+<text x='165' y='113'>Browser</text><text x='540' y='113'>WAF · 8888</text><text x='915' y='113'>Demo · 9000</text>
+<text x='165' y='266'>Request rejected</text><text x='540' y='266'>WAF log</text><text x='915' y='266'>Dashboard · 8765</text>
+<g font-size='16' font-weight='normal' fill='#ccdeee'>
+<text x='165' y='143'>Local client</text><text x='540' y='143'>Check HTTP policy</text><text x='915' y='143'>Handle allowed requests</text>
+<text x='165' y='294'>Example: 403 for /private</text><text x='540' y='294'>Record both decisions</text><text x='915' y='294'>Review recent events</text>
+<text x='350' y='109'>HTTP</text><text x='730' y='109' fill='#61e6c4'>ALLOW</text><text x='307' y='208' fill='#ff947e'>BLOCK</text>
+</g></g></g></svg>

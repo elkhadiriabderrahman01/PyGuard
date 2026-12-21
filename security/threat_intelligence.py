@@ -2,6 +2,7 @@
 import os
 import json
 import sqlite3
+from contextlib import closing
 import ipaddress
 import requests
 
@@ -35,7 +36,7 @@ class ThreatIntelligence:
         return connection
 
     def _initialize_database(self):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS threat_intelligence_cache (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,7 +77,7 @@ class ThreatIntelligence:
     def _get_cached_result(self, ip_address):
         now = datetime.now(timezone.utc)
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             row = connection.execute("""
                 SELECT *
                 FROM threat_intelligence_cache
@@ -102,7 +103,7 @@ class ThreatIntelligence:
             hours=self.CACHE_DURATION_HOURS
         )
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute("""
                 INSERT INTO threat_intelligence_cache (
                     ip_address,
@@ -193,7 +194,7 @@ class ThreatIntelligence:
         return data
 
     def get_cache(self):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute("""
                 SELECT
                     ip_address,
@@ -210,7 +211,7 @@ class ThreatIntelligence:
         return [dict(row) for row in rows]
 
     def clear_cache(self):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute("""
                 DELETE FROM threat_intelligence_cache
                 WHERE provider = 'AbuseIPDB'

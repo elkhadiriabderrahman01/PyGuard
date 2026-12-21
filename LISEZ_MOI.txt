@@ -1,0 +1,44 @@
+PYGUARD DESKTOP  |  Pare-feu réseau IPv4 et pare-feu applicatif Web
+
+DÉMARRAGE SOUS WINDOWS
+
+1. Cloner le dépôt ou extraire entièrement son archive ZIP. Ouvrir
+   PowerShell à la racine du projet, dans le dossier de demonstration.py.
+2. Avec Python 64 bits (3.11 ou ultérieur) et le lanceur « py », exécuter
+   ces deux commandes à la première utilisation. Internet est nécessaire
+   pour télécharger les bibliothèques.
+
+   py -3 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements-demo.txt
+
+3. Lancer l’application et garder le terminal ouvert pendant la séance.
+
+   .\.venv\Scripts\python.exe demonstration.py
+
+Si « py » est absent, utiliser « python -m venv .venv » à la première étape
+après avoir vérifié la version avec « python --version ».
+
+PARCOURS DE VÉRIFICATION
+
+• Overview affiche 8 décisions IPv4 simulées, dont 2 autorisations et 6 refus.
+• Network rules présente 7 règles TCP. Dans Event log, comparer le port 23
+  (règle n° 3) et le port 22 (refus par défaut).
+• Incidents regroupe les refus répétés dans un dossier à examiner.
+• Web firewall affiche initialement 4 requêtes HTTP réelles en boucle locale.
+  Pour en ajouter une, ouvrir http://127.0.0.1:18888/private dans un navigateur.
+  Le code 403 est attendu. Cliquer sur Refresh pour voir le nouveau refus.
+
+Fermer la fenêtre pour arrêter les trois serveurs locaux. Les règles modifiées
+pendant la démonstration restent dans des copies temporaires. La démonstration
+ne capture aucun paquet et ne modifie pas le pare-feu de la machine.
+
+CONTRÔLE SANS INTERFACE
+
+   .\.venv\Scripts\python.exe demonstration.py --check
+
+Lancer une seule instance à la fois. Les ports locaux 18765, 18888 et 19000
+doivent être libres. Le mode de démonstration fonctionne sans WSL, sans clé
+d’API et sans droits administrateur.
+
+Le guide docs/DESKTOP-FR.md décrit les modules, les suites de tests et
+le mode complet avec Ubuntu sous WSL. Les libellés de l’application sont en anglais.

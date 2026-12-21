@@ -15,12 +15,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from audit.incident_manager import IncidentManager
 from firewall.policy_manager import PolicyManager
+from waf.dashboard import router as waf_router
 
 PORT = SETTINGS['dashboard_port']
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / 'data/pyguard.db'
 CONFIG = ROOT / 'config/rules.json'
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(waf_router)
 lock = Lock()
 
 
@@ -80,7 +82,7 @@ def state():
             WHERE timestamp >= strftime('%Y-%m-%dT%H:00:00','now','-23 hours')
             GROUP BY hour ORDER BY hour""")
         cases = rows('SELECT id,source_ip,incident_type,status,severity,assigned_to,updated_at FROM incidents ORDER BY updated_at DESC')
-    return dict(stats=stats, events=events, hours=hours, cases=cases,
+    return dict(waf_available=True, stats=stats, events=events, hours=hours, cases=cases,
                 rules=PolicyManager(CONFIG).load_configuration()['rules'])
 
 

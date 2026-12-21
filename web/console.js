@@ -11,10 +11,11 @@ function button(label,fn){
 }
 const tag = t => node('span',t,'tag '+({ALLOW:'good',BLOCK:'bad',HIGH:'bad',CRITICAL:'bad',LOW:'good'}[t]||'gold'));
 let data, view=0, page=0, busy=false;
-const headings=['Network overview','Incident investigation','Firewall rules'];
+const headings=['Network overview','Incident investigation','Firewall rules','Web Application Firewall'];
 const notes=['Local event database | Refreshes every 5 seconds',
   'Review history and assign an investigator.',
-  'First match wins. Default BLOCK. Saved changes apply on the next startup.'];
+  'First match wins. Default BLOCK. Saved changes apply on the next startup.',
+  'Latest 250 logged HTTP requests | Refreshes every 5 seconds'];
 async function api(path,payload){
   const res=await fetch('/api/'+path,payload ? {
     method:'POST', headers:{'Content-Type':'application/json','X-PyGuard':'edit'},
@@ -27,15 +28,22 @@ async function api(path,payload){
   return res.json();
 }
 async function refresh(){
-  if(busy)return;
+  if(busy){refresh.again=true;return;}
   busy=true;
   try{
-    data=await api('state');
-    draw();
+    const isWaf=view===3;
+    const snapshot=await api(isWaf?'waf/state':'state');
+    if(isWaf!==(view===3))return;
+    if(isWaf)drawWaf(snapshot);
+    else {
+      data=snapshot;
+      $('wafTab').hidden=!data.waf_available;
+      draw();
+    }
     text('sync','Updated '+new Date().toLocaleTimeString());
     $('sync').className='good';
   }catch(e){text('sync','Offline / stale data');$('sync').className='bad';text('notice',e.message);}
-  finally{busy=false;}
+  finally{busy=false;if(refresh.again){refresh.again=false;refresh();}}
 }
 function chart(){
   const end=new Date(); end.setUTCMinutes(0,0,0);
@@ -65,6 +73,7 @@ function chart(){
     '  |  Last event '+(data.events.length?date(data.events[0].timestamp):'none')+'  |  '+data.stats.alerts+' alerts overall');
 }
 function draw(){
+  if(view===3)return;
   if(!data)return;
   const {stats,events,cases,rules}=data;
   text('total',stats.total);text('allowed',stats.total-stats.blocked);text('blocked',stats.blocked);
@@ -258,7 +267,14 @@ $('group').onchange=draw;
 arrange();
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
   view=i;page=0;document.querySelector('nav .active').className='';b.className='active';
-  text('title',headings[i]);text('subtitle',notes[i]);text('heading',['Recent events','Incident register','Ordered policy'][i]);
+  text('title',headings[i]);text('subtitle',notes[i]);
+  $('panels').hidden=i===3;
+  $('wafArea').hidden=i!==3;
+  document.querySelector('main .tools a').hidden=i===3;
+  if(i===3){
+    editing=false;arrange();text('notice','');refresh();return;
+  }
+  text('heading',['Recent events','Incident register','Ordered policy'][i]);
   editing=false;arrange();$('window').hidden=$('scope').hidden=i!==0;$('filter').hidden=i!==0;$('add').hidden=i!==2;
   $('filter').value='';$('window').value='0';$('search').placeholder=['Search events','Search incidents','Search rules'][i];
   $('search').value='';text('notice','');draw();
@@ -267,4 +283,83 @@ $('window').onchange=$('search').oninput=$('filter').onchange=()=>{page=0;draw()
 $('prev').onclick=()=>{page--;draw();};$('next').onclick=()=>{page++;draw();};
 $('refresh').onclick=refresh;$('close').onclick=()=>$('modal').close();
 $('add').onclick=()=>{if(data)rule(data.rules.length);};
+function drawWaf(snapshot){
+  const {events,policy:p}=snapshot;
+  const blocked=events.filter(r=>r.action==='BLOCK');
+  const groups=new Map(), buckets=Array.from({length:24},()=>[0,0]);
+  const now=Math.floor(Date.now()/3600000);
+  for(const r of events){
+    const i=23+Math.floor(r.timestamp/3600)-now;
+    if(buckets[i]) buckets[i][Number(r.action==='BLOCK')]++;
+    if(r.action==='BLOCK')groups.set(r.category,(groups.get(r.category)||0)+1);
+  }
+  const root=$('wafArea'), metrics=node('div','','metrics');
+  root.replaceChildren(metrics);
+  for(const [label,n,cls] of [['HTTP requests',events.length,'blue'],['Allowed',events.length-blocked.length,'good'],['Blocked',blocked.length,'bad'],['Rate limited',groups.get('rate_limit')||0,'gold']]){
+    const card=node('article','');
+    card.append(node('span',label,'metric'),node('b',n,cls));metrics.append(card);
+  }
+  const grid=node('div','','wafGrid'), graph=node('article',''), kinds=node('article','');
+  root.append(grid);grid.append(graph,kinds);
+  const bars=node('div','','wafBars');
+  graph.append(node('h2','Requests by hour'),node('span','Allowed  ','good'),node('span','Blocked','bad'),bars);
+  const peak=Math.max(...buckets.map(([a,b])=>a+b));
+  buckets.forEach(([a,b],i)=>{
+    const col=node('div','','bar');
+    col.title=date((now-23+i)*3600000)+' | '+a+' allowed, '+b+' blocked';
+    col.setAttribute('aria-label',col.title);
+    for(const [count,color] of [[a,'green'],[b,'red']]){
+      const part=node('div','');part.style.height=100*count/(peak||1)+'%';
+      part.style.background='var(--'+color+')';col.append(part);
+    }
+    bars.append(col);
+  });
+  graph.append(node('small',peak?'23 hours ago → current hour · peak '+peak:'No sampled requests in the last 24 hours.'));
+  kinds.append(node('h2','Reasons for blocking'));
+  if(!blocked.length)kinds.append(node('p','No blocked requests in this sample.'));
+  for(const [key,n] of [...groups].sort((a,b)=>b[1]-a[1])){
+    const row=node('div','','row'),track=node('div','','track'),fill=node('div','');
+    row.append(node('span',key.replaceAll('_',' ')),node('strong',n));
+    fill.style.width=100*n/blocked.length+'%';track.append(fill);kinds.append(row,track);
+  }
+  const settings=node('article',''),top=node('div','','row');
+  top.append(node('h2','Saved policy'),button('Edit policy',()=>editWaf(snapshot)));
+  settings.append(top,node('p',p.allowed_methods.join(' · ')+' | '+p.request_limit+' requests per '+p.window_seconds+' s | Block for '+p.block_seconds+' s | Body limit '+p.max_body_bytes+' bytes'),
+    node('p','Blocked paths: '+(p.blocked_paths.join(', ')||'None')),
+    node('small','Local proxy :'+p.listen_port+' → :'+p.upstream_port+' · Changes apply on the next WAF start.'));
+  const log=node('article',''),scroll=node('div','','scroll'),table=node('table','');
+  log.append(node('h2','Recent HTTP decisions'),scroll);scroll.append(table);
+  const head=table.createTHead().insertRow();
+  for(const name of ['Local time','Method','Decision','Category','Reason','HTTP'])head.append(node('th',name));
+  const body=table.createTBody();
+  for(const r of events.slice(0,25)){
+    const tr=body.insertRow();
+    for(const v of [date(r.timestamp*1000),r.method,tag(r.action),r.category,r.reason,r.status])tr.insertCell().append(v);
+  }
+  log.append(node('small',events.length?'Showing the latest '+Math.min(events.length,25)+' of '+events.length+' sampled requests.':'No WAF decisions recorded. This screen does not start the proxy.'));
+  root.append(settings,log);
+}
+function editWaf({policy:p,version}){
+  editor('Edit WAF policy','Separate methods with commas and enter one blocked path per line. Saving creates a backup. Restart the WAF separately to apply changes.',[
+    ['allowed_methods','Allowed methods',p.allowed_methods.join(', ')],
+    ['blocked_paths','Blocked paths',''],
+    ['request_limit','Requests per client',p.request_limit],
+    ['window_seconds','Window (seconds)',p.window_seconds],
+    ['block_seconds','Block duration (seconds)',p.block_seconds],
+    ['max_body_bytes','Body limit (bytes)',p.max_body_bytes]
+  ],async values=>{
+    const payload={version,allowed_methods:values.allowed_methods.toUpperCase().split(',').map(s=>s.trim()).filter(Boolean),
+      blocked_paths:values.blocked_paths.split('\n').map(s=>s.trim()).filter(Boolean)};
+    for(const k of ['request_limit','window_seconds','block_seconds','max_body_bytes'])payload[k]=Number(values[k]);
+    const saved=await api('waf/policy',payload);
+    text('notice','Saved. Backup: '+saved.backup+'. Restart the WAF to apply changes.');
+  });
+  const form=$('editor'),paths=node('textarea','');
+  paths.name='blocked_paths';paths.rows=4;paths.value=p.blocked_paths.join('\n');
+  form.elements.blocked_paths.replaceWith(paths);
+  for(const [key,min,max] of [['request_limit',1,10000],['window_seconds',1,3600],['block_seconds',1,86400],['max_body_bytes',0,8388608]]){
+    const field=form.elements[key];field.type='number';field.required=true;field.min=min;field.max=max;
+  }
+}
+
 refresh();setInterval(refresh,5000);

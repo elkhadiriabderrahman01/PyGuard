@@ -1,0 +1,21 @@
+{
+  "listen_port": 8888,
+  "upstream_port": 9000,
+  "max_target_bytes": 4096,
+  "max_header_bytes": 16384,
+  "max_body_bytes": 1048576,
+  "max_response_bytes": 4194304,
+  "timeout_seconds": 5,
+  "allowed_methods": [
+    "GET",
+    "HEAD",
+    "POST"
+  ],
+  "blocked_paths": [
+    "/admin",
+    "/private"
+  ],
+  "request_limit": 60,
+  "window_seconds": 60,
+  "block_seconds": 120
+}
