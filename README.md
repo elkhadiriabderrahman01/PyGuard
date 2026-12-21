@@ -6,6 +6,15 @@ HTTP requests before they reach the demo site. The network engine evaluates
 IPv4 packets against ordered rules, records decisions in SQLite, and lets an
 investigator trace repeated blocks from the event log to a case and its history.
 
+## PyGuard Desktop and web application firewall
+
+| Network overview | Web application firewall (WAF) |
+| :---: | :---: |
+| [![PyGuard Desktop showing eight IPv4 decisions, six blocks and one active incident](docs/screenshots/desktop-overview.png)](docs/screenshots/desktop-overview.png) | [![PyGuard WAF showing the HTTP policy and four requests with 200, 403 and 405 responses](docs/screenshots/desktop-waf.png)](docs/screenshots/desktop-waf.png) |
+| The network engine blocked six of eight simulated connections and opened one incident. | The local proxy allowed two requests, denied `GET /private` (403) and rejected `DELETE /` (405). |
+
+Select either image to enlarge it. [Run the demo on Windows](#try-pyguard-desktop-on-windows) to reproduce both views.
+
 **[Operating guide](docs/GUIDE.md)** · **[Setup and recovery](docs/OPERATIONS.md)** · **[Test results](docs/VERIFICATION.md)** · **[Presentation](docs/PRESENTATION.html)**
 
 **[WAF setup and policy](docs/WAF.md)** · **[Démonstration en français](docs/DEMO-FR.md)**
