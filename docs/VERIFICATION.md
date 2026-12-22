@@ -1,5 +1,56 @@
 # PyGuard verification record
 
+## Local test results
+
+Both suites passed locally against [commit `1ba6cea`](https://github.com/elkhadiriabderrahman01/PyGuard/commit/1ba6cea5397e9d4c6854d47a7447b1712f68a48c).
+
+| Environment | Result | Coverage |
+| --- | ---: | --- |
+| Ubuntu on WSL2 | 55/55 | Network decisions, connection tracking, SQLite, API, backups and six WAF tests |
+| Windows | 9/9 | Qt layouts, charts, filters, policy and incident editors, CSV export, conflicts and offline recovery |
+
+Python test discovery covers the backend. The nine desktop tests run separately
+with Qt in offscreen mode. The demo check, JavaScript checks, kernel tests and
+benchmarks are separate from the 64 tests above.
+
+## Run the suites locally
+
+Run the commands from the project root with Python 3.11 or later. Close any
+running desktop demo first so local ports 18765, 18888 and 19000 are free.
+
+### Ubuntu
+
+Follow the [backend setup](../README.md#run-the-backend-on-ubuntu) to create
+`.venv` and install `requirements.txt`.
+
+```bash
+.venv/bin/python -B -m unittest discover -v
+.venv/bin/python -B demonstration.py --check
+```
+
+### Windows PowerShell
+
+Follow the [desktop setup](../README.md#try-pyguard-desktop-on-windows) to
+create `.venv` and install `requirements-demo.txt`.
+
+```powershell
+.\.venv\Scripts\python.exe -B desktop/check_desktop.py -v
+.\.venv\Scripts\python.exe -B demonstration.py --check
+```
+
+The demo check runs without opening the desktop window. It verifies eight
+simulated IPv4 decisions, six blocks and one incident. The site responds
+with HTTP 200 for a direct request to `/private`. Through the local WAF,
+the same request returns 403 and `DELETE /` returns 405.
+
+## Continuous integration
+
+The [workflow](../.github/workflows/ci.yml) uses Python 3.14 on Ubuntu and
+Windows. Each job checks dependencies, runs its platform suite and verifies
+the demo. Ubuntu also runs `node --check` on `web/console.js` and
+`web/demo/demo.js`. See [GitHub Actions](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml)
+for results by commit.
+
 ## WAF integration · 21 December 2026
 
 All 55 tests passed together under WSL2 on Python 3.14.4 after fixing SQLite
@@ -15,7 +66,7 @@ The total includes 49 existing tests and six WAF tests.
 | Browser | The protected demo returned 403 on /private. The dashboard showed five allowed requests and one block in that sample |
 
 Run `python -B -m unittest tests.test_waf -v` for the six WAF tests or
-`python -B -m unittest discover -v` for the combined suite. Kernel checks
+`python -B -m unittest discover -v` for the full backend suite. Kernel checks
 are separate and were not repeated during WAF integration. The benchmark
 below excludes HTTP processing. See [WAF limitations](WAF.md).
 
@@ -32,12 +83,12 @@ Run on 20 December 2026 UTC in Ubuntu 26.04.1 LTS, Linux
 | Deployment | Dashboard and maintenance timer active. Local state endpoint returned HTTP 200 |
 | Workflow | Six synthetic decisions, five blocks, one incident, status change, CSV totals and snapshot verified |
 
-## Reproduce
+### Optional Linux checks
 
-From the project root, with the virtual environment active, run
+These checks require an active Ubuntu virtual environment. The kernel tests
+also require nftables, iproute2 and access to network namespaces.
 
 ```bash
-python -B -m unittest discover
 python -B -m tests.nft_isolated
 python -B -m benchmarks.benchmark
 ```
@@ -72,4 +123,3 @@ no login and must stay private. The chart includes simulations. Enforcement
 is IPv4 input only. No production network test, extended load test, live
 provider call or independent security assessment was performed. The tests
 exercise recovery with temporary files and do not restore the active database.
-No GitHub publication is required.

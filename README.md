@@ -1,5 +1,9 @@
 # PyGuard
 
+[![PyGuard tests on main](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml)
+[![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#verification)
+[![MIT license](https://img.shields.io/badge/License-MIT-16835D)](LICENSE)
+
 PyGuard combines an IPv4 network firewall, a local HTTP web application
 firewall (WAF), a native Windows app and a dashboard for Linux and WSL2. The WAF can reject
 HTTP requests before they reach the demo site. The network engine evaluates
@@ -127,15 +131,29 @@ Port 9000 reaches the demo directly. Keep all services local. See the
 
 ## Verification
 
+The [local verification record](docs/VERIFICATION.md) covers **64 tests** across
+two suites. Run each command from the project root after installing the
+dependencies for that platform.
+
+| Suite | Tests | Command |
+| --- | ---: | --- |
+| [Ubuntu backend and WAF](#run-the-backend-on-ubuntu) | 55 | `.venv/bin/python -B -m unittest discover -v` |
+| [Windows desktop](#try-pyguard-desktop-on-windows) | 9 | `.\.venv\Scripts\python.exe -B desktop/check_desktop.py -v` |
+
+[GitHub Actions](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml)
+runs both suites and the local demo check on pushes to `main` and on pull
+requests. The Ubuntu job also checks JavaScript syntax.
+
+For the optional Linux checks, activate the Ubuntu virtual environment first.
+
 ```bash
-python -B -m unittest discover
 python -B -m benchmarks.benchmark
+python -B -m tests.nft_isolated
 ```
 
-For separate Linux kernel checks, run `python -B -m tests.nft_isolated` with
-nftables, iproute2 and user namespaces available. It creates a temporary
-loopback-only network. See [measurements and limitations](docs/VERIFICATION.md)
-for the difference between engine throughput and persistent logging.
+The kernel checks require nftables, iproute2 and user namespaces. They use a
+temporary loopback-only network. The [benchmark](docs/VERIFICATION.md#benchmark)
+measures Python processing with and without SQLite logging.
 
 ## Repository map
 
