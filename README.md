@@ -1,33 +1,34 @@
-# PyGuard
+# ![PyGuard — Network and web application firewall](docs/branding/pyguard-banner.svg)
 
 [![PyGuard tests on main](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elkhadiriabderrahman01/PyGuard/actions/workflows/ci.yml)
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#verification)
 [![MIT license](https://img.shields.io/badge/License-MIT-16835D)](LICENSE)
 
-PyGuard combines an IPv4 network firewall, a local HTTP web application
-firewall (WAF), a native Windows app and a dashboard for Linux and WSL2. The WAF can reject
-HTTP requests before they reach the demo site. The network engine evaluates
-IPv4 packets against ordered rules, records decisions in SQLite, and lets an
-investigator trace repeated blocks from the event log to a case and its history.
+**PyGuard** is a Python firewall with a stateful IPv4 engine for Linux and a
+local HTTP web application firewall (WAF). Use the Windows desktop app or
+the FastAPI dashboard to inspect rules, trace blocked connections and review incidents.
 
-## PyGuard Desktop and web application firewall
+**[Windows quick start](#try-pyguard-desktop-on-windows)** · **[Ubuntu setup](#run-the-backend-on-ubuntu)** · **[Screenshots](#pyguard-desktop-and-web-application-firewall)** · **[Tests](#verification)** · **[Français](LISEZ_MOI.txt)**
 
-| Network overview | Web application firewall (WAF) |
-| :---: | :---: |
-| [![PyGuard Desktop showing eight IPv4 decisions, six blocks and one active incident](docs/screenshots/desktop-overview.png)](docs/screenshots/desktop-overview.png) | [![PyGuard WAF showing the HTTP policy and four requests with 200, 403 and 405 responses](docs/screenshots/desktop-waf.png)](docs/screenshots/desktop-waf.png) |
-| The network engine blocked six of eight simulated connections and opened one incident. | The local proxy allowed two requests, denied `GET /private` (403) and rejected `DELETE /` (405). |
+### Desktop walkthrough
 
-Select either image to enlarge it. [Run the demo on Windows](#try-pyguard-desktop-on-windows) to reproduce both views.
+Follow the rule blocking TCP port 23, open an incident for repeated blocks,
+then filter the WAF log for HTTP 403. This 18-second loop uses simulated
+network events and real HTTP requests on the local machine.
 
-**[Operating guide](docs/GUIDE.md)** · **[Setup and recovery](docs/OPERATIONS.md)** · **[Test results](docs/VERIFICATION.md)** · **[Presentation](docs/PRESENTATION.html)**
-
-**[WAF setup and policy](docs/WAF.md)** · **[Démonstration en français](docs/DEMO-FR.md)**
-
-**[PyGuard Desktop](desktop/README.md)** · **[Démarrage rapide](LISEZ_MOI.txt)** · **[Guide Windows et WSL](docs/DESKTOP-FR.md)**
+[![PyGuard Desktop walkthrough from network rules to incident review and an HTTP 403 filter](docs/screenshots/pyguard-demo.gif)](docs/screenshots/pyguard-demo.gif)
 
 ## Try PyGuard Desktop on Windows
 
-From the project root in PowerShell, use Python 3.11 or later.
+Use Python 3.11 or later. From PowerShell, clone the project and enter its folder.
+If you already have a copy, start with the virtual environment commands.
+
+```powershell
+git clone https://github.com/elkhadiriabderrahman01/PyGuard.git
+cd PyGuard
+```
+
+Install the desktop dependencies, check the local services and open the app.
 
 ```powershell
 py -3 -m venv .venv
@@ -45,6 +46,18 @@ The demo uses temporary policies and logs on local ports 18765, 18888 and
 19000. Closing the app stops its servers. No WSL setup, traffic capture or
 system firewall changes are required. For a persistent backend, follow the
 [Windows and Ubuntu guide](docs/DESKTOP-FR.md).
+
+## PyGuard Desktop and web application firewall
+
+Select any screenshot to open it at full size.
+
+| Network overview | Web application firewall |
+| :---: | :---: |
+| [![Network overview with eight decisions, six blocks and one incident](docs/screenshots/desktop-overview.png)](docs/screenshots/desktop-overview.png) | [![WAF policy and four requests with 200, 403 and 405 responses](docs/screenshots/desktop-waf.png)](docs/screenshots/desktop-waf.png) |
+| Six of eight simulated connections were blocked. Repeated blocks triggered one incident. | The proxy allowed two requests, denied `GET /private` (403) and rejected `DELETE /` (405). |
+| **Network rules** | **Incident review** |
+| [![Seven ordered TCP rules with the third rule blocking port 23 selected](docs/screenshots/desktop-rules.png)](docs/screenshots/desktop-rules.png) | [![Incident 1 with six blocks from a fictitious source, history, severity and status](docs/screenshots/desktop-incident.png)](docs/screenshots/desktop-incident.png) |
+| Rule 3 explicitly blocks port 23. Port 22 has no matching rule and falls back to the default block. | The incident groups six blocks from the same source. Review its history, assign an analyst or change its status. |
 
 ## Dashboard preview
 
@@ -154,6 +167,13 @@ python -B -m tests.nft_isolated
 The kernel checks require nftables, iproute2 and user namespaces. They use a
 temporary loopback-only network. The [benchmark](docs/VERIFICATION.md#benchmark)
 measures Python processing with and without SQLite logging.
+
+## Guides
+
+- **Desktop and WSL** · [Windows app](desktop/README.md) · [Setup and recovery](docs/OPERATIONS.md)
+- **Network and web** · [Operating guide](docs/GUIDE.md) · [WAF setup and policy](docs/WAF.md)
+- **Project materials** · [Test results](docs/VERIFICATION.md) · [Offline presentation](docs/PRESENTATION.html)
+- **En français** · [Démarrage rapide](LISEZ_MOI.txt) · [Guide Windows et WSL](docs/DESKTOP-FR.md) · [Démonstration Web](docs/DEMO-FR.md)
 
 ## Repository map
 
